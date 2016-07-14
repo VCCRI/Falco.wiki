@@ -27,7 +27,7 @@ Andrian Yang.  This research has been undertaken at the Victor Chang Cardiac Res
 of Dr Joshua W. K. Ho.
 
 ## License
-[[Lincense statement|LICENSE]]
+[[License statement|LICENSE]]
 
 ## Colophon
 _Falco_ - Genus name for falcons (birds).  
