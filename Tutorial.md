@@ -102,11 +102,11 @@ management console.  You will also require your account ID.  The console can be 
 
 The sign-on screen should look something like:
 
-![AWS console sign-on page](images/aws-console-signin.jpg)
+![AWS console sign-on page](http://bioinformatics.victorchang.edu.au/projects/falco/images/aws-console-signin.jpg)
 
 The AWS management console has links to the various AWS services:
 
-![AWS console sign-on page](images/aws-console.PNG)
+![AWS console sign-on page](http://bioinformatics.victorchang.edu.au/projects/falco/images/aws-console.PNG)
 
 #### 1.9 Create Default AWS EMR Roles
 The following link shows the necessary information on how to set up Roles for AWS EMR: [Create Default IAM Roles for Amazon EMR](http://docs.aws.amazon.com/cli/latest/reference/emr/create-default-roles.html)
@@ -317,11 +317,11 @@ Make a note of your _cluster ID_ for future reference.
 :heavy_exclamation_mark: Monitor the status of the EMR cluster via the [AWS EMR console](https://console.aws.amazon.com/elasticmapreduce).  When
 the status of your cluster is _Ready_, you may proceed with the _steps_ required for completing the analysis.
 
-![AWS EMR cluster list](images/aws-emr-cluster-list.jpg)
+![AWS EMR cluster list](http://bioinformatics.victorchang.edu.au/projects/falco/images/aws-emr-cluster-list.jpg)
 
 Click on your cluster to obtain more information about your cluster.
 
-![AWS EMR cluster](images/emr-cluster.jpg)
+![AWS EMR cluster](http://bioinformatics.victorchang.edu.au/projects/falco/images/emr-cluster.jpg)
 
 :red_circle: Since the nodes that are launched as part of this cluster use AWS _spot_ instance types, it is possible that the market price for the instances exceeds the bid price.  If this is the case, then the cluster will not start until the market price falls below the bid price.  You can monitor the market price for the spot instances via the [AWS EC2 Mangement Console](https://us-west-2.console.aws.amazon.com/ec2/v2/home?region=us-west-2#).  You can decide if you want to terminate your EMR cluster and either try again later, or modify the bid price in the file `tutorial/emr_cluster.config`.
 
@@ -378,7 +378,7 @@ Note that, as long as the above three steps (split, preprocess, and analysis) ar
 :heavy_exclamation_mark: Monitor the status of each step using the [AWS EMR console](https://console.aws.amazon.com/elasticmapreduce) - in the
 _Step_ section.
 
-![AWS EMR steps](images/emr-steps.jpg)
+![AWS EMR steps](http://bioinformatics.victorchang.edu.au/projects/falco/images/emr-steps.jpg)
 
 #### 6.9 Monitor S3 files
 Use the [AWS S3 Console](https://console.aws.amazon.com/s3) to monitor files in your S3 bucket.
@@ -394,7 +394,7 @@ aws s3 cp s3://[YOUR BUCKET]/falco-tutorial/[YOUR USER NAME]/analysis/samples_ex
 Alternatively, you could see a listing of the results via the [AWS S3 Console](https://console.aws.amazon.com/s3) by
 navigating to your bucket and output location.
 
-![AWS S3](images/aws-s3.jpg)
+![AWS S3](http://bioinformatics.victorchang.edu.au/projects/falco/images/aws-s3.jpg)
 
 :red_circle: **As AWS charges by the hour for usage of its services, the user should terminate their cluster when finished.  This is
 done by selecting your cluster on the AWS EMR console _Cluster List_, and clicking the _Terminate_ button.**
