@@ -149,18 +149,20 @@ Since _Falco_ does not require the genome _.fa_ file, you will only need to copy
  _[YOUR BUCKET]_ to your own bucket name__:
 
 ```bash
-aws s3 sync . s3://[YOUR BUCKET]/falco-tutorial/ref/genome_refs/hg38 --exclude "*.fa" --exclude "*.fa.gz"
+aws s3 sync . s3://[YOUR BUCKET]/falco-tutorial/genomes/hg38/genome_ref --exclude "*.fa" --exclude "*.fa.gz"
 # change back to work directory
 cd ..
 ```
 
 -------------------------------------------------------------
 
-## 3. STAR Index
+## 3. Aligner Index
 
-In this step, the STAR index is created.
+In this step, the index for both STAR and HISAT2 are created.
 
-#### 3.1 Download and install STAR
+### 3.1 STAR Index
+
+#### 3.1.1 Download and install STAR
 Before proceeding with this step, ensure that your Linux system has the following dependencies installed: make, gcc, g++
 glibc-static.
 
@@ -172,12 +174,12 @@ star_path=$( find . -name "STAR"|grep -E "/Linux_x86_64/" )
 ln -s ${star_path%STAR} STAR
 ```
 
-#### 3.2 Create the STAR index files
+#### 3.1.2 Create the STAR index files
 
 ```bash
 # create directory for star index
-mkdir hg38_sparse_ref
-STAR/STAR --runMode genomeGenerate --genomeDir hg38_sparse_ref/ --genomeFastaFiles genome_ref/GRCh38.genome.fa
+mkdir hg38_star_sparse_ref
+STAR/STAR --runMode genomeGenerate --genomeDir hg38_star_sparse_ref/ --genomeFastaFiles genome_ref/GRCh38.genome.fa
  --genomeSAsparseD 2 --runThreadN 8 --sjdbGTFfile genome_ref/gencode.v21.chr_patch_hapl_scaff.annotation.gtf
 ```
 
@@ -203,10 +205,55 @@ sjdbList.fromGTF.out.tab |
 sjdbList.out.tab |
 transcriptInfo.tab |
 
-#### 3.3 copy the STAR index files to the AWS S3 bucket
+#### 3.1.3 copy the STAR index files to the AWS S3 bucket
 
 ```bash
-aws s3 sync hg38_sparse_ref s3://[YOUR BUCKET]/falco-tutorial/ref/star_refs/hg38_sparse_ref
+aws s3 sync hg38_star_sparse_ref s3://[YOUR BUCKET]/falco-tutorial/genomes/hg38/star_index
+```
+
+replace `[YOUR BUCKET]` with the name of your bucket.
+
+### 3.2 HISAT2 Index
+
+:red_circle: **This step is not necessary for the tutorial as the tutorial uses STAR for aligner. However, if you plan on using HISAT2 during the tutorial, you will need to do the following step.**
+
+#### 3.2.1 Download and install HISAT2
+
+In the work directory:
+```bash
+wget -O hisat2-2.0.4.zip ftp://ftp.ccb.jhu.edu/pub/infphilo/hisat2/downloads/hisat2-2.0.4-Linux_x86_64.zip
+unzip hisat2*.zip
+hisat_dir=$( find . -maxdepth 1 -type d -name "hisat2*")
+ln -s $hisat_dir hisat
+```
+
+#### 3.2.2 Create HISAT2 index files
+
+```bash
+# create directory for hisat index
+mkdir hg38_hisat_index
+hisat/hisat2-build -p 8 genome_ref/GRCh38.genome.fa hg38_hisat_index/hisat2.index
+```
+
+You can adjust the number of threads used by modifying the number after _-p_.
+
+The `hg38_hisat_index/` directory should look something like:
+
+File name |
+--- |
+hisat2.index.1.ht2 | 
+hisat2.index.2.ht2 | 
+hisat2.index.3.ht2 | 
+hisat2.index.4.ht2 | 
+hisat2.index.5.ht2 | 
+hisat2.index.6.ht2 | 
+hisat2.index.7.ht2 | 
+hisat2.index.8.ht2 |  
+
+#### 3.2.3 copy the HISAT index files to the AWS S3 bucket
+
+```bash
+aws s3 sync hg38_hisat_index s3://[YOUR BUCKET]/falco-tutorial/genomes/hg38/hisat_index
 ```
 
 replace `[YOUR BUCKET]` with the name of your bucket.
@@ -230,7 +277,7 @@ Replace _[path-to-tutorial-directory]_ with the actual path to the tutorial dire
 --------------------------------------------------------------
 
 ## 5. Supporting Software
-_Falco_ is a framework that enables users to run software in a distributed cloud environment.  The analysis software components that are currently utilised by _Falco_ include _STAR_, _featureCount_, and _Picard Tools_.  This tutorial also makes use of pre-processing software such as _Trimmomatic_.  This software needs to be uploaded to your AWS S3 bucket - to enable Falco to install the software on the nodes of the EMR cluster.
+_Falco_ is a framework that enables users to run software in a distributed cloud environment.  The analysis software components that are currently utilised by _Falco_ include _STAR_, _HISAT2_, _featureCount_, _HTSeq_ and _Picard Tools_.  This tutorial also makes use of pre-processing software such as _Trimmomatic_.  This software needs to be uploaded to your AWS S3 bucket - to enable Falco to install the software on the nodes of the EMR cluster.
 
 #### 5.1 Obtain and upload supporting software to S3
 There is a script located in the `source/cluster_creator` directory that downloads the required software to your local resource (in a temporary directory) and then uploads the files to your S3 bucket.  **From the _Falco_ home directory**:
@@ -246,14 +293,6 @@ In this section the following icons will be used to flag tasks that may need com
 
 * :heavy_exclamation_mark: - this is a task that needs to be completed
 * :interrobang: - this task may or may not be compulsory, and will depend on the circumstances as explained at the location of the icon
-
-> :red_circle: :interrobang:  If you have elected to skip the previous setup steps (apart from step 1 - _Initial Setup_), you will need to copy all the necessary files to your own AWS S3 bucket that you created in step 1:
-
-```bash
-# only complete this step if you skipped steps 2-5
-aws s3 sync s3://vccri-falco/tutorial s3://[YOUR BUCKET]/falco-tutorial
-# replace [YOUR BUCKET] with the name of your bucket
-```
 
 #### 6.1 Give values for S3 bucket and User Name
 The tutorial files have a number of locations that have a placeholder called _username_ and _yourbucket_.  Change these
@@ -362,13 +401,15 @@ This is the main analysis job that processes the pre-processed data to determine
 be two _.csv_ files: the actual counts of features, and a separate file detailing quality assurance statistics relating
 to these counts.
 
-The configuration file `tutorial/analysis_job.config` contains the settings for the analysis job - including any extra
-parameters for the _Falco_ analysis software: _STAR_, _featureCount_, and _picardTools_.  The configuration file
+The configuration file `tutorial/analysis_job.config` contains the settings for the analysis job with _STAR_ as the aligner
+and _featureCount_ for quantification - including any extra parameters for the tools used.  The configuration file
 also specifies the AWS S3 location for the final output _.csv_ files.  Enter the following at a command prompt from the _Falco_ home directory: :heavy_exclamation_mark:
 
 ```bash
 python3 submit_analysis_job.py --config tutorial/analysis_job.config
 ```
+> :red_circle: To change the alignment and/or quantification tool used in the analysis job, simply modify the `aligner_tool` and `counter_tool` option in the analysis configuration file (`analysis_job.config`).
+
 
 #### 6.8 Monitor Steps
 Note that, as long as the above three steps (split, preprocess, and analysis) are entered in that order, the steps may
