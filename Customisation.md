@@ -1,4 +1,5 @@
-#Customising Falco
+# Customising Falco
+
 _Falco_ is a software framework, designed to be used for the analysis of RNA-seq data, that harnesses the power and the
 flexibility of publicly available cloud computing resources.  The base version of _Falco_ provides a choice of
 two aligner software tools (_STAR_ and _HISAT_), and two feature quantification software tools
@@ -14,7 +15,7 @@ directory) at:
 
 Any changes to this file should be completed by an experienced _Python_ programmer.
 
-##Making External Software available to Falco
+## Making External Software available to Falco
 Whether adding a custom aligner or feature quantification program, the custom software needs to be made available to
 Falco. When _Falco_ launches a cluster of cloud computing resources, it automatically installs the required software on each
 node of the cluster.  This process is controlled by a script located at:
@@ -36,7 +37,7 @@ To make your software available to _Falco_, you will need to:
 * you may wish to add a symbolic link to your software after it is installed ; see existing examples in the installation
 script.
 
-##Changing the Aligner
+## Changing the Aligner
 To add a new aligner to _Falco_, a new function needs to be added to the main _Python_ program for _Falco_.
 
 The inputs to the function are:
@@ -92,7 +93,7 @@ def align_reads_custom(sample_name, file_names, alignment_output_dir):
 
 The `aligner_args` variable contains the shell command to be executed. 
 
-##Changing the Feature Quantification tool
+## Changing the Feature Quantification tool
 To add new feature quantification tool to _Falco_, a new function needs to be added to the main _Python_ program
 for _Falco_.
 
@@ -158,7 +159,7 @@ def count_reads_featurecount(sample_name, aligned_output_filepath, paired_reads,
     return counter_output, counter_qc_output
 ```
 
-##Modify Falco Options
+## Modify Falco Options
 In addition to the above changes, the user will need to modify the `alignmentCountStep` function on the main _Falco_
  _Python_ file for running the analysis (`run_pipeline_multiple_files.py`) to enable the usage of the customised 
  functions that have been added.  Refer to the existing code for guidance.
